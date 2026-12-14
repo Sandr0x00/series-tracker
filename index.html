@@ -5,9 +5,9 @@
     <meta http-equiv="content-type" content="text/html;"/>
     <!--meta name="viewport" content="width=device-width, initial-scale=1"-->
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <link rel="icon" href="img/favicon.png" type="image/png">
-    <!-- My Stylesheet -->
-    <link type="text/css" href="css/main.css" rel="stylesheet">
+    <link rel="icon" href="/favicon.png" type="image/png">
+    <!-- My Stylesheet (bundled + hashed by Vite) -->
+    <link rel="stylesheet" href="/css/main.css">
     <title>Serien</title>
     <base target="_self">
 </head>
@@ -40,8 +40,9 @@
         </dialog>
     </div>
 
-    <script type="text/javascript" src="index.js"></script>
+    <script type="module" src="/js/index.js"></script>
 
+    <!-- Served verbatim from public/ (not processed/hashed by Vite) -->
     <link rel="stylesheet" href="/css/fontawesome.css">
 </body>
 </html>

@@ -1,0 +1,32 @@
+# Git / CI
+.git
+.github
+.gitignore
+
+# Local secrets / data — never ship in an image
+pw.json
+series.json
+series_new.json
+*.db
+series
+
+# Build artifacts & caches
+dist/
+node_modules/
+static/lib/
+static/index.html
+static/assets/
+static/css/main.css
+static/favicon.png
+static/webfonts/
+
+# Editor / OS noise
+.vscode/
+.idea/
+.DS_Store
+
+# Docs & one-off dev scripts
+README*
+Dockerfile
+docker-compose*.yml
+.dockerignore

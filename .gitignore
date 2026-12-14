@@ -1,7 +1,11 @@
 node_modules/
 series
 *.db
+.env
 dist/
 static/lib/*
-static/index.js*
+static/index.html
+static/assets/
 static/css/
+static/favicon.png
+static/webfonts/

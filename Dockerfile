@@ -8,15 +8,17 @@ WORKDIR /app
 COPY package.json package-lock.json* ./
 RUN --mount=type=cache,target=/root/.npm npm ci
 
-# Sources the JS/CSS build reads.
-COPY rollup.config.js tailwind.config.js ./
+# Sources the Vite build reads.
+COPY vite.config.js index.html ./
 COPY css ./css
 COPY js ./js
+COPY public ./public
 COPY static ./static
+COPY scripts ./scripts
 
-# Produce static/index.js (rollup) and static/css/main.css (tailwind).
-RUN npm run build-js \
- && npx tailwindcss -i ./css/main.css -o ./static/css/main.css --minify
+# Vite: bundle + hash JS/CSS into static/assets/, write static/index.html
+# with refs to the hashed filenames, copy public/* into static/ verbatim.
+RUN npm run build-js
 
 ############ Backend builder (Go) ############
 FROM golang:1.26-alpine AS backend

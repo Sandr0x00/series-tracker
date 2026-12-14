@@ -187,7 +187,7 @@ func main() {
 		BrowserXssFilter:     true,
 		ContentSecurityPolicy: "default-src 'self'; font-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none';",
 		PermissionsPolicy:     "camera=(), display-capture=(), fullscreen=(), geolocation=(), microphone=(), web-share=()",
-		ReferrerPolicy: "same-origin",
+		ReferrerPolicy: "strict-origin",
 		IsDevelopment:  DEV,
 	})
 

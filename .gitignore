@@ -4,3 +4,4 @@ series
 dist/
 static/lib/*
 static/index.js*
+static/css/

@@ -102,9 +102,16 @@ export class DialogEditComp extends DialogComp {
     }
 
     postImage() {
+        // Only upload when the user picked a new file (data URL from FileReader).
+        // When editing an existing entry without changing the image, this.image
+        // is either null or the server URL like `/img/<imdbID>.jpg` — nothing
+        // to re-upload.
+        if (typeof this.image !== 'string' || !this.image.startsWith('data:')) {
+            return Promise.resolve({});
+        }
+
         let formData = new FormData();
         formData.append('file', this.image);
-        console.log(this.image)
         formData.append('id', this.imdbID);
 
         return fetch('api/image', {

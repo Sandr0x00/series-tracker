@@ -14,5 +14,6 @@ services:
         volumes:
             # bbolt DB file. `touch ./data/series.db` once before first `up`.
             - ./data/series.db:/app/series.db
-            # Uploaded series posters.
-            - ./data/img:/app/static/img
+            # Uploaded series posters + the default placeholder (unknown.jpg,
+            # checked into the repo at data/img/unknown.jpg).
+            - ./data/img:/app/data/img

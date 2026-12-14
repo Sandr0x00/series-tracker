@@ -192,6 +192,12 @@ func main() {
 	})
 
 	port := 8083
+
+	// Ensure the runtime data dir exists before bbolt/image writes happen.
+	if err := os.MkdirAll("data/img", 0o755); err != nil {
+		log.Fatal(err)
+	}
+
 	db, _ := initStorage()
 	s := server{db, sessions.NewCookieStore([]byte(os.Getenv("COOKIEKEY")))}
 
@@ -209,6 +215,9 @@ func main() {
 
 	r.HandleFunc("/login", s.login).Methods("POST")
 	r.HandleFunc("/register", s.register).Methods("POST")
+	// Series posters live in data/img/ (persisted at runtime, outside the
+	// Vite build output). Everything else is served from static/.
+	r.PathPrefix("/img/").Handler(http.StripPrefix("/img/", http.FileServer(http.Dir("data/img"))))
 	r.PathPrefix("/").Handler(http.FileServer(http.Dir("static")))
 	http.Handle("/", r)
 

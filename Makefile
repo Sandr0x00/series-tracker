@@ -1,3 +1,9 @@
+# Load variables from .env (same file docker-compose reads) and pass them
+# through to recipes' child processes. `-include` doesn't fail if .env is
+# missing. Keep .env entries as plain KEY=value, unquoted.
+-include .env
+export OMDB COOKIEKEY DEV
+
 .PHONY: test build-js build-go build dev upgrade install rebuild dist run clean
 
 upgrade:
@@ -34,7 +40,7 @@ dist: install build
 	./scripts/make_dist.py
 
 run:
-	env DEV=true ./series
+	./series
 
 clean:
 	rm -rf dist node_modules static/assets static/index.html

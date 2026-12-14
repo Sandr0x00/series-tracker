@@ -13,8 +13,6 @@ COPY vite.config.js index.html ./
 COPY css ./css
 COPY js ./js
 COPY public ./public
-COPY static ./static
-COPY scripts ./scripts
 
 # Vite: bundle + hash JS/CSS into static/assets/, write static/index.html
 # with refs to the hashed filenames, copy public/* into static/ verbatim.
@@ -38,12 +36,13 @@ RUN apk add --no-cache ca-certificates tzdata \
  && adduser -D -u 10001 series
 
 WORKDIR /app
-COPY --from=backend  /out/series   /app/series
-COPY --from=frontend /app/static   /app/static
+COPY --from=backend  /out/series            /app/series
+COPY --from=frontend /app/static            /app/static
+# Ship the default placeholder so a bind-mounted empty data/img/ still has one.
+COPY               data/img/unknown.jpg    /app/data/img/unknown.jpg
 
-# Writable dirs for user uploads and the bbolt DB.
-RUN mkdir -p /app/static/img \
- && chown -R series:series /app
+# bbolt DB (series.db) and user uploads (data/img/) are written at runtime.
+RUN chown -R series:series /app
 
 USER series
 EXPOSE 8083

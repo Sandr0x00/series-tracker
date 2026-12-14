@@ -3,6 +3,14 @@ series
 *.db
 .env
 dist/
+
+# Runtime state (uploaded posters, bbolt DB). Only the default placeholder is tracked.
+data/*
+!data/img/
+data/img/*
+!data/img/unknown.jpg
+
+# Vite build output (all of static/ except the pre-seed img dir, kept for bind-mount convenience).
 static/lib/*
 static/index.html
 static/assets/

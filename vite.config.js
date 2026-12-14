@@ -6,17 +6,16 @@ import tailwindcss from '@tailwindcss/vite';
 // (fonts, fontawesome.css, favicon). JS/CSS from index.html entries are
 // bundled, content-hashed, and written to ./static/assets/.
 //
-// `emptyOutDir` is intentionally false: ./static/ also holds runtime state
-// (uploaded series posters under static/img/, the bbolt DB, etc.) that must
-// never be wiped by a build. Stale hashed assets are swept by the clean-dist
-// prebuild script (scripts/clean-dist.mjs).
+// Runtime state (bbolt DB at ./series.db, uploaded series posters under
+// ./data/img/) lives outside static/, so Vite owns static/ completely and
+// safely wipes stale hashed assets on each build.
 export default defineConfig({
     root: '.',
     publicDir: 'public',
     build: {
         outDir: 'static',
         assetsDir: 'assets',
-        emptyOutDir: false,
+        emptyOutDir: true,
         sourcemap: true,
     },
     plugins: [tailwindcss()],

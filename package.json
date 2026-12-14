@@ -4,7 +4,6 @@
   "description": "Some small project for keeping track of my series.",
   "scripts": {
     "dev": "vite",
-    "prebuild-js": "node scripts/clean-dist.mjs",
     "build-js": "vite build",
     "preview": "vite preview",
     "test": "eslint ."

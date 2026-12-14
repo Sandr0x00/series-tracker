@@ -8,6 +8,7 @@ require (
 	github.com/unrolled/secure v1.18.0
 	go.etcd.io/bbolt v1.5.1
 	golang.org/x/crypto v0.61.0
+	golang.org/x/image v0.49.0
 )
 
 require (

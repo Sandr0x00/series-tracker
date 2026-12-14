@@ -10,6 +10,12 @@ series_new.json
 *.db
 series
 
+# Runtime data on host. Only the default placeholder gets baked into the image.
+data/*
+!data/img/
+data/img/*
+!data/img/unknown.jpg
+
 # Build artifacts & caches
 dist/
 node_modules/

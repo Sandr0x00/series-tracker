@@ -5,7 +5,9 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"image"
 	"image/jpeg"
+	_ "image/png" // register PNG decoder for image.Decode
 	"io"
 	"io/ioutil"
 	"log"
@@ -13,6 +15,8 @@ import (
 	"os"
 	"sort"
 	"strings"
+
+	_ "golang.org/x/image/webp" // register WebP decoder for image.Decode
 
 	bolt "go.etcd.io/bbolt"
 )
@@ -46,7 +50,7 @@ func (s *server) getOMDB(w http.ResponseWriter, r *http.Request) {
 
 	if resp.StatusCode == 200 {
 		// Open image for writing
-		file, err := os.Create(fmt.Sprintf("static/img/%s.jpg", imdbID[0]))
+		file, err := os.Create(fmt.Sprintf("data/img/%s.jpg", imdbID[0]))
 		if err != nil {
 			log.Fatal(err)
 		}
@@ -166,14 +170,18 @@ func (s *server) postImage(w http.ResponseWriter, r *http.Request) {
 	}
 	f64 = f64[strings.Index(f64, ",")+1:]
 	dec, err := base64.StdEncoding.DecodeString(f64)
-	res := bytes.NewReader(dec)
-	i, err := jpeg.Decode(res)
 	if err != nil {
-		returnError(w, "Decoding error")
+		returnError(w, "Base64 decode error: "+err.Error())
+		return
+	}
+	// image.Decode dispatches on magic bytes, so JPEG/PNG/GIF all work here.
+	i, _, err := image.Decode(bytes.NewReader(dec))
+	if err != nil {
+		returnError(w, "Image decode error: "+err.Error())
 		return
 	}
 
-	f, err := os.Create("static/img/" + id + ".jpg")
+	f, err := os.Create("data/img/" + id + ".jpg")
 	if err != nil {
 		fmt.Println(err)
 		returnError(w, "Can't create image")

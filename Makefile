@@ -1,23 +1,30 @@
-.PHONY: test build-js build-css
+.PHONY: test build-js build-go build dev upgrade install rebuild dist run clean
+
+upgrade:
+	ncu -u
+	go get -u ./...
+	go mod tidy
 
 install:
 	npm install
-	./scripts/copy_node_modules.py
 
+# Vite build: bundles + hashes JS/CSS, writes static/index.html referencing them,
+# and copies public/* into static/ verbatim.
 build-js:
-	node_modules/.bin/rollup -c
-
-build-css:
-	sassc sass/series.scss static/css/series.css
-	sassc sass/color.scss static/css/color.css
+	npm run build-js
 
 build-go:
 	go build -o series -v ./src
 
-build: build-css build-js build-go
+build: build-js build-go
+
+# Dev server with HMR on :5173, proxying /api, /login, /register to :8083.
+# Run `make run` in another shell for the Go backend.
+dev:
+	npm run dev
 
 test:
-	node_modules/.bin/eslint .
+	npm run test
 	go list -f ./src golang.org/x/lint/golint
 	go test -v ./src
 
@@ -27,8 +34,7 @@ dist: install build
 	./scripts/make_dist.py
 
 run:
-	env OMDB=??? ./series
+	env DEV=true ./series
 
 clean:
-	rm -r dist
-	rm -r node_modules
+	rm -rf dist node_modules static/assets static/index.html

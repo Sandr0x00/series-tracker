@@ -1,0 +1,18 @@
+services:
+    series:
+        image: ghcr.io/sandr0x00/serientracker:latest
+        build: .
+        container_name: series-tracker
+        restart: unless-stopped
+        ports:
+            - "8083:8083"
+        environment:
+            OMDB: ${OMDB}
+            COOKIEKEY: ${COOKIEKEY}
+            # DEV=true disables HSTS-force and loosens headers for local http://.
+            DEV: ${DEV:-}
+        volumes:
+            # bbolt DB file. `touch ./data/series.db` once before first `up`.
+            - ./data/series.db:/app/series.db
+            # Uploaded series posters.
+            - ./data/img:/app/static/img

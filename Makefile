@@ -4,7 +4,7 @@
 -include .env
 export OMDB COOKIEKEY DEV
 
-.PHONY: test build-js build-go build dev upgrade install rebuild dist run clean
+.PHONY: test build-js build-go build dev upgrade install rebuild run clean
 
 upgrade:
 	ncu -u
@@ -30,17 +30,12 @@ dev:
 	npm run dev
 
 test:
-	npm run test
-	go list -f ./src golang.org/x/lint/golint
 	go test -v ./src
 
 rebuild: build run
-
-dist: install build
-	./scripts/make_dist.py
 
 run:
 	./series
 
 clean:
-	rm -rf dist node_modules static/assets static/index.html
+	rm -rf node_modules static/assets static/index.html

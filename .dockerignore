@@ -17,7 +17,6 @@ data/img/*
 !data/img/unknown.jpg
 
 # Build artifacts & caches
-dist/
 node_modules/
 static/lib/
 static/index.html

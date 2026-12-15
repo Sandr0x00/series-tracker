@@ -7,7 +7,7 @@
         "dev": "vite",
         "build-js": "vite build",
         "preview": "vite preview",
-        "test": "eslint ."
+        "lint": "eslint ."
     },
     "repository": {
         "type": "git",

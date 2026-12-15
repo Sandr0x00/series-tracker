@@ -1,53 +1,39 @@
-# This is a basic workflow to help you get started with Actions
-
 name: CI
 
-# Controls when the workflow will run
 on:
-  # Triggers the workflow on push or pull request events but only for the "master" branch
   push:
-    branches: [ "master" ]
+    branches: ["master"]
   pull_request:
-    branches: [ "master" ]
+    branches: ["master"]
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
-  # This workflow contains a single job called "build"
   build:
-    # The type of runner that the job will run on
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-26.04
 
-    # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
-
-      # checkout
       - uses: actions/checkout@v7
 
-      # prerequisites
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-node@v4
         with:
-          python-version: '3.x'
+          node-version: "26"
       - uses: actions/setup-go@v7
         with:
-          go-version: '1.18.4'
+          go-version-file: "go.mod"
           check-latest: true
-      - run: sudo apt install sassc
       - run: make install
 
-      # build
       - run: make build
 
-      # test
       - run: make test
         env:
           OMDB: ${{ secrets.OMDB }}
 
   docker:
     name: Build & publish Docker image
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-26.04
     needs: build
     permissions:
       contents: read
@@ -57,7 +43,6 @@ jobs:
 
       - uses: docker/setup-buildx-action@v4
 
-      # Only authenticate (and push) on non-PR events.
       - name: Log in to GitHub Container Registry
         if: github.event_name != 'pull_request'
         uses: docker/login-action@v3

@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 
 ############ Frontend builder (JS + CSS) ############
-FROM node:22-alpine AS frontend
+FROM node:26-alpine AS frontend
 WORKDIR /app
 
 # Install npm deps against the lockfile.

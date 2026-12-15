@@ -18,6 +18,7 @@ data/img/*
 
 # Build artifacts & caches
 node_modules/
+tmp/
 static/lib/
 static/index.html
 static/assets/

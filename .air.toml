@@ -1,0 +1,20 @@
+# Air: live-reload for the Go backend during development.
+# Install once: `go install github.com/air-verse/air@latest`.
+# Run with: `make dev-be` (watches src/*.go, rebuilds, restarts on :8083).
+root = "."
+tmp_dir = "tmp"
+
+[build]
+  cmd = "go build -o ./tmp/series ./src"
+  bin = "./tmp/series"
+  include_ext = ["go"]
+  exclude_dir = ["node_modules", "static", "public", "data", "tmp", "scripts", "css", "js", ".git", ".github"]
+  delay = 500
+  kill_delay = "500ms"
+  stop_on_error = true
+
+[log]
+  time = true
+
+[misc]
+  clean_on_exit = true

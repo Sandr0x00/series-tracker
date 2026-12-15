@@ -2,6 +2,7 @@ node_modules/
 series
 *.db
 .env
+tmp/
 
 # Runtime state (uploaded posters, bbolt DB). Only the default placeholder is tracked.
 data/*

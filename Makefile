@@ -4,7 +4,7 @@
 -include .env
 export OMDB COOKIEKEY DEV
 
-.PHONY: test build-js build-go build dev upgrade install rebuild run clean
+.PHONY: test build-js build-go build dev dev-fe dev-be upgrade install rebuild run clean
 
 upgrade:
 	ncu -u
@@ -24,10 +24,15 @@ build-go:
 
 build: build-js build-go
 
-# Dev server with HMR on :5173, proxying /api, /login, /register to :8083.
-# Run `make run` in another shell for the Go backend.
-dev:
+# Frontend dev server (Vite on :5173 with HMR, proxying /api, /login,
+# /register to the Go backend on :8083). Run `make dev-be` alongside.
+dev-fe:
 	npm run dev
+
+# Backend hot-reload loop (air rebuilds + restarts on .go saves).
+# Requires: go install github.com/air-verse/air@latest
+dev-be:
+	air
 
 test:
 	go test -v ./src
@@ -38,4 +43,4 @@ run:
 	./series
 
 clean:
-	rm -rf node_modules static/assets static/index.html
+	rm -rf node_modules static/assets static/index.html tmp

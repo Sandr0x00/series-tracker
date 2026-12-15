@@ -86,12 +86,21 @@ dialog::backdrop {
 }
 
 dialog {
-  top: 100px;
+  /* No positional overrides — rely on the UA's modal defaults
+     (position: fixed; inset: 0; margin: auto) for H+V centering. */
+  margin: auto;
   padding: 20px;
   border: 2px solid #333;
   border-radius: 4px;
   box-shadow: 0 0 10px 0 rgba(0, 0, 0, .5);
   z-index: 99;
+}
+
+/* Tailwind v4's preflight resets button cursor to `default`; restore the
+   expected pointer. Disabled buttons keep `not-allowed` (also a UA default). */
+button:not(:disabled),
+[role="button"]:not(:disabled) {
+  cursor: pointer;
 }
 
 .fa-2x {

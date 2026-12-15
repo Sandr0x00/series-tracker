@@ -355,3 +355,12 @@ ${this.readonly
 }
 
 customElements.define('dialog-edit', DialogEditComp);
+
+// Close on backdrop click. Clicks on the <dialog>'s ::backdrop fire an event
+// whose `target` is the dialog element itself; clicks on anything inside
+// bubble up with target=<child>, so this only catches the backdrop case.
+document.getElementById('dialogEdit').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) {
+        document.querySelector('dialog-edit').close();
+    }
+});

@@ -145,7 +145,7 @@ ${this.image
 ${this.readonly
     ? html``
     : html`<div class="col-start-2 col-span-4">
-            <input id="imdb-id" type="text" pattern="tt[0-9]{7}" required placeholder="IMDB ID" autocomplete="off" .value=${this.imdbID ? this.imdbID : ''} @keyup=${(e) => {
+            <input id="imdb-id" type="text" pattern="tt[0-9]{7,8}" required placeholder="IMDB ID" autocomplete="off" .value=${this.imdbID ? this.imdbID : ''} @keyup=${(e) => {
     this.imdbIdChanged();
     if (e.keyCode === KEY.ENTER) {
         document.getElementById('status').focus();

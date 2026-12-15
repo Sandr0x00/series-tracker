@@ -21,7 +21,9 @@ func (s *Series) valid() bool {
 
 	// s.ImdbID = strings.Replace(s.Title, " ", "_", -1)
 	// s.ImdbID = strings.Replace(s.ImdbID, "-", "_", -1)
-	idReg, err := regexp.Compile("tt[0-9]{7}")
+	// IMDB IDs are tt + 7 or 8 digits (new titles use 8). Anchored so
+	// tt1234567890 is rejected instead of substring-matching tt1234567.
+	idReg, err := regexp.Compile("^tt[0-9]{7,8}$")
 	if err != nil {
 		log.Fatal(err)
 		return false

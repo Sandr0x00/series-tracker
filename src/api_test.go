@@ -177,7 +177,8 @@ func TestPostSeriesRejectsInvalid(t *testing.T) {
 		body string
 	}{
 		{"bad status", `{"ImdbID":"tt1234567","Title":"X","Status":"not-a-status"}`},
-		{"bad imdb id", `{"ImdbID":"tt123","Title":"X","Status":"S01E01"}`},
+		{"imdb id too short", `{"ImdbID":"tt123","Title":"X","Status":"S01E01"}`},
+		{"imdb id too long", `{"ImdbID":"tt123456789","Title":"X","Status":"S01E01"}`},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -186,6 +187,18 @@ func TestPostSeriesRejectsInvalid(t *testing.T) {
 				t.Errorf("want 400, got %d", resp.StatusCode)
 			}
 		})
+	}
+}
+
+func TestPostSeriesAcceptsEightDigitIMDB(t *testing.T) {
+	e := newTestEnv(t)
+	e.registerAndLogin(t, "ivan", "pw")
+
+	// 8-digit IDs are the new normal for recent titles.
+	resp := e.postJSON(t, "/api/series", `{"ImdbID":"tt12345678","Title":"Shiny New","Status":"S01E01"}`)
+	if resp.StatusCode != http.StatusOK {
+		b, _ := io.ReadAll(resp.Body)
+		t.Fatalf("POST 8-digit id: want 200, got %d: %s", resp.StatusCode, b)
 	}
 }
 

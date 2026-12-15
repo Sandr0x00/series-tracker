@@ -63,6 +63,8 @@ jobs:
         permissions:
             contents: read
             packages: write
+        env:
+            PKG_NAME: series-tracker
         steps:
             - uses: actions/checkout@v7
 
@@ -76,6 +78,31 @@ jobs:
                   username: ${{ github.actor }}
                   password: ${{ secrets.GITHUB_TOKEN }}
 
+            # Compute the next YYYY.MM.N tag by scanning existing tags on the
+            # package. N resets to 0 at the start of every month. Only runs
+            # on master pushes / manual dispatches; PR builds skip this and
+            # consequently don't get a calver tag.
+            - name: Compute CalVer tag (YYYY.MM.N)
+              if: github.event_name != 'pull_request'
+              id: calver
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: |
+                  set -euo pipefail
+                  YM=$(date -u +'%Y.%m')
+                  # gh api returns 404 the first time (package doesn't exist yet);
+                  # swallow it so the fallback branch kicks in.
+                  LAST=$(gh api --paginate \
+                      "/users/${{ github.repository_owner }}/packages/container/${PKG_NAME}/versions" \
+                      --jq '.[].metadata.container.tags[]' 2>/dev/null \
+                      | grep -oE "^${YM}\.[0-9]+$" \
+                      | awk -F. '{print $NF}' \
+                      | sort -n | tail -1 || true)
+                  NEXT=$(( ${LAST:--1} + 1 ))
+                  VERSION="${YM}.${NEXT}"
+                  echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+                  echo "Next version: ${VERSION}"
+
             - name: Compute image metadata
               id: meta
               uses: docker/metadata-action@v5
@@ -87,6 +114,7 @@ jobs:
                       type=ref,event=branch
                       type=ref,event=pr
                       type=raw,value=latest,enable={{is_default_branch}}
+                      type=raw,value=${{ steps.calver.outputs.version }},enable=${{ steps.calver.outputs.version != '' }}
 
             - name: Build and push
               uses: docker/build-push-action@v7
@@ -97,3 +125,15 @@ jobs:
                   labels: ${{ steps.meta.outputs.labels }}
                   cache-from: type=gha
                   cache-to: type=gha,mode=max
+
+            # After a successful push, delete all but the 3 most recent
+            # package versions on GHCR. Each push creates one new version
+            # (one manifest, multiple tags), so "3 versions" == 3 builds.
+            - name: Prune old GHCR versions (keep last 3)
+              if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+              uses: actions/delete-package-versions@v5
+              with:
+                  package-name: ${{ env.PKG_NAME }}
+                  package-type: container
+                  min-versions-to-keep: 3
+                  delete-only-untagged-versions: false

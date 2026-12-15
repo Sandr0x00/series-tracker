@@ -9,7 +9,6 @@ import (
 	"image/jpeg"
 	_ "image/png" // register PNG decoder for image.Decode
 	"io"
-	"io/ioutil"
 	"log"
 	"net/http"
 	"os"
@@ -37,7 +36,7 @@ func (s *server) getOMDB(w http.ResponseWriter, r *http.Request) {
 	}
 	defer resp.Body.Close()
 
-	b, err := ioutil.ReadAll(resp.Body)
+	b, err := io.ReadAll(resp.Body)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -99,12 +98,12 @@ func (s *server) getSeries(w http.ResponseWriter, r *http.Request) {
 
 	_, b64 := r.URL.Query()["b64"]
 	if b64 {
-		fmt.Fprintf(w, base64.StdEncoding.EncodeToString([]byte(series)))
+		fmt.Fprint(w, base64.StdEncoding.EncodeToString([]byte(series)))
 		return
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	fmt.Fprintf(w, string(series))
+	w.Write(series)
 }
 
 func (s *server) postSeries(w http.ResponseWriter, r *http.Request) {
@@ -137,7 +136,7 @@ func (s *server) postSeries(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 	var seriesJSON = s.getData(r)
 	w.Header().Set("Content-Type", "application/json")
-	fmt.Fprintf(w, string(seriesJSON))
+	w.Write(seriesJSON)
 }
 
 func returnError(w http.ResponseWriter, text string) {
@@ -197,7 +196,7 @@ func (s *server) postImage(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *server) postSeriesJSON(w http.ResponseWriter, r *http.Request) {
-	b, err := ioutil.ReadAll(r.Body)
+	b, err := io.ReadAll(r.Body)
 	series := make([]Series, 0)
 	json.Unmarshal(b, &series)
 	if err != nil {

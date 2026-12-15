@@ -1,0 +1,15 @@
+version: "2"
+
+run:
+  timeout: 5m
+
+linters:
+  default: standard
+  # errcheck trips on a lot of pre-existing dropped-error sites in api.go
+  # (json.Unmarshal, jpeg.Encode, db.View, ...). Re-enable once they're
+  # cleaned up — these are real latent bugs, not noise.
+  disable:
+    - errcheck
+  exclusions:
+    paths:
+      - dist

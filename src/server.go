@@ -48,7 +48,7 @@ func (s *server) auth(next http.Handler) http.Handler {
 func (s *server) setCookie(w http.ResponseWriter, r *http.Request, creds Credentials) {
 	session, _ := s.sessions.Get(r, "session")
 	session.Options = &sessions.Options{
-		Secure: !DEV,
+		Secure:   !DEV,
 		HttpOnly: true,
 		SameSite: http.SameSiteStrictMode,
 	}
@@ -68,14 +68,13 @@ func (s *server) login(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var user EncryptedCredentials
-	err = s.db.View(func(tx *bolt.Tx) error {
+	_ = s.db.View(func(tx *bolt.Tx) error {
 		v := tx.Bucket([]byte("Users")).Get([]byte(creds.Username))
 		json.Unmarshal(v, &user)
 		return nil
 	})
-	// fmt.Printf("%+v\n", user)
 
-	if err = bcrypt.CompareHashAndPassword(user.Password, []byte(creds.Password)); err != nil {
+	if err := bcrypt.CompareHashAndPassword(user.Password, []byte(creds.Password)); err != nil {
 		w.WriteHeader(http.StatusUnauthorized)
 		return
 	}
@@ -134,6 +133,10 @@ func (s *server) register(w http.ResponseWriter, r *http.Request) {
 	}
 
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(creds.Password), 8)
+	if err != nil {
+		returnError(w, "Could not hash password")
+		return
+	}
 
 	encrypted := EncryptedCredentials{creds.Username, hashedPassword}
 	err = s.db.Update(func(tx *bolt.Tx) error {
@@ -178,17 +181,17 @@ func main() {
 		SSLRedirect: false,
 		SSLHost:     "sandr0.xyz",
 		// SSLProxyHeaders:       map[string]string{"X-Forwarded-Proto": "https"},
-		STSSeconds:           31536000,
-		STSIncludeSubdomains: true,
-		STSPreload:           true,
-		ForceSTSHeader:       true,
-		FrameDeny:            true,
-		ContentTypeNosniff:   true,
-		BrowserXssFilter:     true,
+		STSSeconds:            31536000,
+		STSIncludeSubdomains:  true,
+		STSPreload:            true,
+		ForceSTSHeader:        true,
+		FrameDeny:             true,
+		ContentTypeNosniff:    true,
+		BrowserXssFilter:      true,
 		ContentSecurityPolicy: "default-src 'self'; font-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none';",
 		PermissionsPolicy:     "camera=(), display-capture=(), fullscreen=(), geolocation=(), microphone=(), web-share=()",
-		ReferrerPolicy: "strict-origin",
-		IsDevelopment:  DEV,
+		ReferrerPolicy:        "strict-origin",
+		IsDevelopment:         DEV,
 	})
 
 	port := 8083

@@ -42,7 +42,7 @@ jobs:
               with:
                   go-version-file: "go.mod"
                   check-latest: true
-            - uses: golangci/golangci-lint-action@v6
+            - uses: golangci/golangci-lint-action@v9
               with:
                   # Pin to the major read by .golangci.yml (version: "2").
                   version: v2.15

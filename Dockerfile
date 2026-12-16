@@ -4,9 +4,14 @@
 FROM node:26-alpine AS frontend
 WORKDIR /app
 
-# Install npm deps against the lockfile.
-COPY package.json package-lock.json* ./
-RUN --mount=type=cache,target=/root/.npm npm ci
+# pnpm via corepack: respects the "packageManager" field in package.json
+# so CI, Docker, and dev machines all converge on the same pnpm version.
+RUN corepack enable
+
+# Install deps against the lockfile.
+COPY package.json pnpm-lock.yaml* ./
+RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
+    pnpm install --frozen-lockfile
 
 # Sources the Vite build reads.
 COPY vite.config.js index.html ./
@@ -16,7 +21,7 @@ COPY public ./public
 
 # Vite: bundle + hash JS/CSS into static/assets/, write static/index.html
 # with refs to the hashed filenames, copy public/* into static/ verbatim.
-RUN npm run build-js
+RUN pnpm build-js
 
 ############ Backend builder (Go) ############
 FROM golang:1.26-alpine AS backend

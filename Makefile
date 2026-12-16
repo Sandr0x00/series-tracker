@@ -12,12 +12,12 @@ upgrade:
 	go mod tidy
 
 install:
-	npm install
+	pnpm install
 
 # Vite build: bundles + hashes JS/CSS, writes static/index.html referencing them,
 # and copies public/* into static/ verbatim.
 build-js:
-	npm run build-js
+	pnpm build-js
 
 build-go:
 	go build -o series -v ./src
@@ -27,7 +27,7 @@ build: build-js build-go
 # Frontend dev server (Vite on :5173 with HMR, proxying /api, /login,
 # /register to the Go backend on :8083). Run `make dev-be` alongside.
 dev-fe:
-	npm run dev
+	pnpm dev
 
 # Backend hot-reload loop (air rebuilds + restarts on .go saves).
 # Requires: go install github.com/air-verse/air@latest

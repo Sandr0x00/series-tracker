@@ -16,9 +16,12 @@ jobs:
         steps:
             - uses: actions/checkout@v7
 
+            # pnpm has to be on PATH before setup-node's `cache: pnpm` works.
+            - uses: pnpm/action-setup@v4
             - uses: actions/setup-node@v4
               with:
                   node-version: "26"
+                  cache: pnpm
             - uses: actions/setup-go@v7
               with:
                   go-version-file: "go.mod"
@@ -49,12 +52,13 @@ jobs:
                   working-directory: src
 
             # JS side
+            - uses: pnpm/action-setup@v4
             - uses: actions/setup-node@v4
               with:
                   node-version: "26"
-                  cache: npm
-            - run: npm ci
-            - run: npm run lint # eslint .
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+            - run: pnpm lint # eslint .
 
     docker:
         name: Build & publish Docker image

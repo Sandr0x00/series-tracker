@@ -24,7 +24,6 @@ static/index.html
 static/assets/
 static/css/main.css
 static/favicon.png
-static/webfonts/
 
 # Editor / OS noise
 .vscode/

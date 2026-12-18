@@ -2,6 +2,7 @@
 
 import {html} from 'lit';
 import { DialogComp } from './dialog.js';
+import { icon } from './icons.js';
 
 const KEY = {
     ENTER: 13
@@ -50,7 +51,7 @@ ${this.result}
     }}>
 
     <button id="submit" type="submit" ?disabled=${!this.submitEnabled}>
-        <i class="fas fa-check fa-2x"></i>
+        ${icon('check', 'lg')}
     </button>
 </form>`;
     }

@@ -201,8 +201,33 @@ button:not(:disabled),
   cursor: pointer;
 }
 
-.fa-2x {
+/* Heroicons (see js/icons.js); inherit the text color */
+.icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+}
+.icon-lg {
+  width: 2em;
+  height: 2em;
   vertical-align: middle;
+}
+.icon-xl {
+  width: 5em;
+  height: 5em;
+}
+#filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  cursor: pointer;
+}
+#filter input {
+  width: 1.1em;
+  height: 1.1em;
+  accent-color: var(--fg-color);
+  cursor: pointer;
 }
 
 #pic, #titel, #drop_zone {

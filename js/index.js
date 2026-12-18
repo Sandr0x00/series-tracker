@@ -1,7 +1,6 @@
 /* global dialogLogin, loadingDialog */
 
 import './cookies.js';
-import '@popperjs/core';
 import './header.js';
 import './series.js';
 import './fuzzy_search.js';

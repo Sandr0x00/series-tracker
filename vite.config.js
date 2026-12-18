@@ -3,11 +3,10 @@ import tailwindcss from '@tailwindcss/vite';
 
 // index.html lives at the repo root (Vite's `root`).
 // Everything inside ./public/ is copied verbatim into ./static/ at build time
-// (fonts, fontawesome.css, favicon). JS/CSS from index.html entries are
+// (favicon). JS/CSS from index.html entries are
 // bundled, content-hashed, and written to ./static/assets/.
 //
-// Runtime state (bbolt DB at ./series.db, uploaded series posters under
-// ./data/img/) lives outside static/, so Vite owns static/ completely and
+// Runtime state (SQLite DB at ./data/series.db, covers under ./data/img/) lives outside static/, so Vite owns static/ completely and
 // safely wipes stale hashed assets on each build.
 export default defineConfig({
     root: '.',

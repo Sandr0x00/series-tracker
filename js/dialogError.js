@@ -2,6 +2,7 @@
 
 import {html} from 'lit';
 import { DialogComp } from './dialog.js';
+import { icon } from './icons.js';
 
 export class DialogErrorComp extends DialogComp {
 
@@ -33,7 +34,7 @@ export class DialogErrorComp extends DialogComp {
         return html`
 <div class="text-end">
     <button id="close" class="rounded btn-link" type="button" @click=${this.close}>
-        <i class="fas fa-times fa-2x"></i>
+        ${icon('xMark', 'lg')}
     </button>
 </div>
 

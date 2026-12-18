@@ -2,6 +2,7 @@
 
 import {html} from 'lit';
 import {BaseComp} from './base.js';
+import { icon } from './icons.js';
 import { getCookie, setCookie } from './cookies.js';
 import { KINDS, KIND_LABEL, currentKind } from './utils.js';
 
@@ -78,7 +79,7 @@ export class HeaderComp extends BaseComp {
         return html`
 <nav id="nav" class="navbar grid grid-flow-col grid-cols-12 fixed-top ${this.enabled ? '' : 'disabled'}">
   <div class="col-span-2 sm:col-span-1">
-    <button id="plus" class="nav-icon" type="button" title="Add" @click=${() => document.querySelector('dialog-edit').showAdd(this.kind)}><i class="fas fa-2x fa-plus-circle"></i></button>
+    <button id="plus" class="nav-icon" type="button" title="Add" @click=${() => document.querySelector('dialog-edit').showAdd(this.kind)}>${icon('plusCircle', 'lg')}</button>
   </div>
   <div class="col-span-2 sm:col-span-1">
     <div class="kind-switch" role="group" aria-label="List">
@@ -86,11 +87,11 @@ export class HeaderComp extends BaseComp {
     </div>
   </div>
   <div class="">
-    <a id="filter" type="button" @click=${this.doFilter}>Show all <i class="far ${this.filter ? 'fa-square' : 'fa-check-square'}"></i></a>
+    <label id="filter">Show all <input type="checkbox" .checked=${!this.filter} @change=${this.doFilter}></label>
   </div>
   <div class="col-span-4 sm:col-span-7 search-wrap">
     <input id="search" name="search" type="text" placeholder="Search" autocomplete="off" @input=${this.searchEvent} .value=${this.search ?? ''}>
-    ${this.search ? html`<button id="clearSearch" type="button" title="Clear search" aria-label="Clear search" @click=${this.clearSearch}><i class="fas fa-times"></i></button>` : ''}
+    ${this.search ? html`<button id="clearSearch" type="button" title="Clear search" aria-label="Clear search" @click=${this.clearSearch}>${icon('xMark')}</button>` : ''}
   </div>
   <div class="flex justify-center">
     <svg id="refresh" class="radial-progress" viewBox="0 0 44 44" @click=${() => seriesComp.loadStuff()}>
@@ -112,7 +113,7 @@ export class HeaderComp extends BaseComp {
     </svg>
   </div>
   <div class="col-span-2 sm:col-span-1 justify-end">
-    <button id="info" class="nav-icon" type="button" title="Info" @click=${() => document.querySelector('dialog-info').show()}><i class="fas fa-2x fa-info-circle"></i></button>
+    <button id="info" class="nav-icon" type="button" title="Info" @click=${() => document.querySelector('dialog-info').show()}>${icon('infoCircle', 'lg')}</button>
   </div>
 </nav>`;
     }

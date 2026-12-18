@@ -2,6 +2,7 @@
 
 import {html} from 'lit';
 import { DialogComp } from './dialog.js';
+import { icon } from './icons.js';
 import { KINDS, KIND_LABEL, api, idKey, showError } from './utils.js';
 
 const STATUS_PATTERN = {
@@ -325,7 +326,7 @@ ${this.mode === 'add'
 </div>
 <div class="">
     <button id="close" type="button" title="Close" @click=${this.close}>
-        <i class="fas fa-times fa-2x"></i>
+        ${icon('xMark', 'lg')}
     </button>
 </div>
 ${choosing ? this.renderSearch() : this.renderEntry()}`;
@@ -396,7 +397,7 @@ ${this.mode === 'add'
         ? html`<button id="SUP" type="button" title="Next season" @click=${() => {
             this.status = nextSeason(this.status);
         }} ?disabled=${this.status && !isS}>
-            <i class="fas fa-plus fa-2x"></i>
+            ${icon('plus', 'lg')}
         </button>`
         : ''}
     </div>
@@ -410,7 +411,7 @@ ${this.mode === 'add'
         <button id="EUP" type="button" title="${kind === 'manga' ? 'Next chapter' : 'Next episode'}" @click=${() => {
             this.status = nextUnit(kind, this.status);
         }} ?disabled=${!this.statusValid()}>
-            <i class="fas fa-plus fa-2x"></i>
+            ${icon('plus', 'lg')}
         </button>
     </div>
 
@@ -424,7 +425,7 @@ ${this.mode === 'add'
 
     <div class="col-start-2 col-span-4">
         <button id="submit" type="button" title="Save" @click=${this.save} ?disabled=${!this.canSave()}>
-            <i class="fas fa-check fa-2x"></i>
+            ${icon('check', 'lg')}
         </button>
     </div>
 </form>
@@ -442,7 +443,7 @@ ${this.confirmDelete
         }}>Cancel</button>`
     : html`<button type="button" class="danger" @click=${() => {
         this.confirmDelete = true;
-    }}><i class="fas fa-trash-alt"></i> Remove from list</button>`}
+    }}>${icon('trash')} Remove from list</button>`}
 </div>`;
     }
 }

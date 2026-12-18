@@ -78,8 +78,10 @@ ${this.result}
                 seriesComp.loadStuff();
             } else if (response.status === 401) {
                 this.result = html`<div class="offset-sm-2 col col-sm-8 alert error">Wrong Username or Password.</div>`;
+            } else if (response.status === 429) {
+                this.result = html`<div class="offset-sm-2 col col-sm-8 alert error">Too many attempts, try again in a minute.</div>`;
             } else {
-                document.querySelector('dialog-error').show('Fucked up');
+                document.querySelector('dialog-error').show(`Login failed (HTTP ${response.status}).`);
             }
         });
 

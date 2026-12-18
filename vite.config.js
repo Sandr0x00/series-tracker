@@ -25,6 +25,7 @@ export default defineConfig({
         proxy: {
             '/api': 'http://localhost:8083',
             '/login': 'http://localhost:8083',
+            '/logout': 'http://localhost:8083',
             '/register': 'http://localhost:8083',
             // Series posters live in data/img/ on the Go side; let it serve them.
             '/img': 'http://localhost:8083',

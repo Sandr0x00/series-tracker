@@ -30,10 +30,15 @@ WORKDIR /src
 COPY go.mod go.sum ./
 RUN --mount=type=cache,target=/go/pkg/mod go mod download
 
+# go-sqlite3 needs cgo; build-base brings gcc + musl-dev for a fully static binary.
+RUN apk add --no-cache build-base
+
 COPY src/ ./src/
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
-    CGO_ENABLED=0 go build -ldflags="-s -w" -trimpath -o /out/series ./src
+    CGO_ENABLED=1 go build -tags sqlite_omit_load_extension -trimpath \
+      -ldflags='-s -w -linkmode external -extldflags "-static"' \
+      -o /out/series ./src
 
 ############ Runtime ############
 FROM alpine:3.20
@@ -46,7 +51,7 @@ COPY --from=frontend /app/static            /app/static
 # Ship the default placeholder so a bind-mounted empty data/img/ still has one.
 COPY               data/img/unknown.jpg    /app/data/img/unknown.jpg
 
-# bbolt DB (series.db) and user uploads (data/img/) are written at runtime.
+# SQLite DB (data/series.db) and covers (data/img/) are written at runtime.
 RUN chown -R series:series /app
 
 USER series

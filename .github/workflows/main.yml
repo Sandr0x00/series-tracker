@@ -9,6 +9,10 @@ on:
     # Allows you to run this workflow manually from the Actions tab
     workflow_dispatch:
 
+env:
+    # go-sqlite3 needs cgo (gcc is preinstalled on the Ubuntu runners).
+    CGO_ENABLED: "1"
+
 jobs:
     build:
         runs-on: ubuntu-26.04

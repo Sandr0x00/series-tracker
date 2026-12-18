@@ -2,7 +2,10 @@
 # through to recipes' child processes. `-include` doesn't fail if .env is
 # missing. Keep .env entries as plain KEY=value, unquoted.
 -include .env
-export OMDB COOKIEKEY DEV
+export OMDB COOKIEKEY DEV ALLOW_REGISTER
+
+# go-sqlite3 needs cgo (and therefore gcc).
+export CGO_ENABLED = 1
 
 .PHONY: test build-js build-go build dev dev-fe dev-be upgrade install rebuild run clean
 

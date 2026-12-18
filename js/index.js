@@ -1,7 +1,5 @@
 /* global dialogLogin, loadingDialog */
 
-import './jquery-global.js';
-
 import './cookies.js';
 import '@popperjs/core';
 import './header.js';

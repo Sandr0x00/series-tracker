@@ -2,17 +2,17 @@
 
 import {html} from 'lit';
 import {BaseComp} from './base.js';
-import $ from 'jquery';
 import { getCookie, setCookie } from './cookies.js';
-import { isDeepEqual } from './utils.js';
+import { currentKind, idKey, imgPath, isDeepEqual, showError } from './utils.js';
 import tippy from 'tippy.js';
 
 class Series extends BaseComp {
 
     static get properties() {
         return {
-            data: Object,
-            filteredData: Object,
+            kind: String,
+            data: Array,
+            filteredData: Array,
             dataFilter: Array
         };
     }
@@ -20,116 +20,125 @@ class Series extends BaseComp {
     constructor() {
         super();
         loadingDialog.showModal();
-        this.data = {};
-        this.dataFilter = [getCookie('filter') !== '', ''];
-        this.filteredData = {};
+        this.kind = currentKind();
+        this.raw = [];
+        this.data = [];
+        this.filteredData = [];
+        // [hide everything that isn't active, title search]
+        this.dataFilter = [getCookie('filter') === 'true', ''];
+        // Cache-busting per id after a cover upload.
+        this.versions = {};
+        this.tooltips = [];
         this.loadStuff();
     }
 
     render() {
-        return html`${Object.values(this.filteredData).map(i => html`${this.single(i)}`)}`;
+        return html`${this.filteredData.map(s => this.single(s))}`;
     }
 
-    lazyImg(img) {
-        return new Promise((resolve) => {
-            let bgImg = new Image();
-            bgImg.onload = () => {
-                resolve(img);
-            };
-            bgImg.onerror = () => {
-                resolve('img/unknown.jpg');
-            };
-            bgImg.src = img;
-        });
-    }
-
-    filter() {
-        if (this.dataFilter[0]) {
-            this.filteredData = Object.fromEntries(Object.entries(this.data).filter(s => !s[1].finished));
-        } else {
-            this.filteredData = this.data;
+    setKind(kind) {
+        if (kind === this.kind) {
+            return;
         }
-        if (this.dataFilter[1]) {
-            this.filteredData = Object.fromEntries(Object.entries(this.filteredData).filter(s => s[1].title.toLowerCase().includes(this.dataFilter[1].toLowerCase())));
+        this.kind = kind;
+        this.raw = [];
+        this.data = [];
+        loadingDialog.showModal();
+        this.loadStuff();
+    }
+
+    willUpdate(changedProperties) {
+        if (changedProperties.has('dataFilter') || changedProperties.has('data')) {
+            let entries = this.data;
+            if (this.dataFilter[0]) {
+                entries = entries.filter(s => s.state === 'active');
+            }
+            const query = (this.dataFilter[1] || '').toLowerCase();
+            if (query) {
+                entries = entries.filter(s => s.title.toLowerCase().includes(query));
+            }
+            this.filteredData = entries;
         }
     }
 
     updated(changedProperties) {
         if (changedProperties.has('dataFilter')) {
-            this.filter();
             setCookie('filter', this.dataFilter[0]);
-        } else if (changedProperties.has('data')) {
-            this.filter();
-        } else if (changedProperties.has('filteredData')) {
-            this.lazyLoadImg();
         }
-    }
-
-    async lazyLoadImg(){
-        for (const elem in this.filteredData) {
-            let bgImg = new Image();
-            bgImg.onload = () => {
-                $(`#${elem}`).css('background-image', `url(${this.data[elem].img})`);
-            };
-            bgImg.onerror = () => {
-                $(`#${elem}`).css('background-image', 'url(img/unknown.jpg)');
-            };
-            bgImg.src = this.data[elem].img;
-            tippy(`#${elem}`, {
+        if (changedProperties.has('filteredData')) {
+            this.tooltips.forEach(t => t.destroy());
+            this.tooltips = this.filteredData.map(s => tippy(document.getElementById(`card-${s.id}`), {
                 placement: 'top',
                 arrow: true,
-                content: $(`#${elem}`).data('content')
-            });
+                content: s.title
+            }));
         }
     }
 
     single(s) {
+        // The fallback layer only shows through when the cover fails to load.
         return html`
-<div id="${s.id}_div" class="relative seriesDiv w-full">
-  <a class="absolute series display ${s.finished ? 'grayscale' : ''}" id="${s.id}" @click=${() => document.querySelector('dialog-edit').show(s.id, s.title, s.status, s.img)} data-content="${s.title}" data-large="${s.img}">
-    <span class="shadow" id="${s.id}_status">${s.status}</span>
+<div class="relative seriesDiv w-full">
+  <a class="absolute series display ${s.state === 'active' ? '' : 'grayscale'} ${s.state === 'dropped' ? 'dropped' : ''}" id="card-${s.id}"
+     style="background-image: url('${s.img}'), url('img/unknown.jpg')"
+     @click=${() => document.querySelector('dialog-edit').showEdit(this.kind, s)}>
+    ${s.state === 'dropped' ? html`<span class="badge">dropped</span>` : ''}
+    <span class="shadow">${s.status || ''}</span>
   </a>
 </div>`;
     }
 
-    map({ImdbID, Title, Status}) {
+    map(kind, item) {
+        const id = item[idKey(kind)];
+        const version = this.versions[id];
         return {
-            id: ImdbID,
-            title: Title,
-            status: Status,
-            img: `img/${ImdbID}.jpg`,
-            finished: Status.match('^(SxxE|Exxx)xx$') != null
+            id,
+            title: item.Title,
+            status: item.Status,
+            state: item.State,
+            img: imgPath(kind, id) + (version ? `?v=${version}` : '')
         };
     }
 
-    setData(series) {
-        let mapped = series.map(a => this.map(a));
-        return mapped.reduce((m, o) => {
-            m[o.id] = o;
-            return m;
-        }, {});
+    setItems(items) {
+        this.raw = items;
+        const data = items.map(i => this.map(this.kind, i));
+        if (!isDeepEqual(this.data, data)) {
+            // only update if the data is really different, otherwise all covers reload
+            this.data = data;
+        }
+    }
+
+    removeEntry(id) {
+        this.setItems(this.raw.filter(i => i[idKey(this.kind)] !== id));
+    }
+
+    coverChanged(id) {
+        this.versions[id] = Date.now();
+        this.setItems(this.raw);
     }
 
     loadStuff() {
-        fetch('api/series').then(response => {
+        const kind = this.kind;
+        fetch(`api/${kind}`).then(response => {
             if (response.status === 401) {
                 document.querySelector('dialog-login').show();
                 return Promise.reject(null);
             }
-            return response;
-        }).then(response => response.json()
-        ).then(series => this.setData(series)
-        ).then(data => {
+            if (!response.ok) {
+                return Promise.reject(`Loading failed (HTTP ${response.status}).`);
+            }
+            return response.json();
+        }).then(items => {
+            // The user switched kinds while this was in flight.
+            if (kind !== this.kind) {
+                return;
+            }
             loadingDialog.close();
-            if (!isDeepEqual(this.data, data)) {
-                // only update if the data is really different, otherwise, I spam myself full with image loadings :)
-                this.data = data;
-            }
+            this.setItems(items);
         }).catch(err => {
-            if (err) {
-                loadingDialog.close();
-                document.querySelector('dialog-error').show(err);
-            }
+            loadingDialog.close();
+            showError(err);
         });
     }
 }

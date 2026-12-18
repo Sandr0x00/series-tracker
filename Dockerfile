@@ -4,14 +4,13 @@
 FROM node:26-alpine AS frontend
 WORKDIR /app
 
-# pnpm via corepack: respects the "packageManager" field in package.json
-# so CI, Docker, and dev machines all converge on the same pnpm version.
-RUN corepack enable
+COPY package.json pnpm-lock.yaml* ./
+
+RUN npm install -g "$(node -p 'require("./package.json").packageManager')"
 
 # Install deps against the lockfile.
-COPY package.json pnpm-lock.yaml* ./
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
-    pnpm install --frozen-lockfile
+	pnpm install --frozen-lockfile
 
 # Sources the Vite build reads.
 COPY vite.config.js index.html ./
@@ -35,15 +34,15 @@ RUN apk add --no-cache build-base
 
 COPY src/ ./src/
 RUN --mount=type=cache,target=/go/pkg/mod \
-    --mount=type=cache,target=/root/.cache/go-build \
-    CGO_ENABLED=1 go build -tags sqlite_omit_load_extension -trimpath \
-      -ldflags='-s -w -linkmode external -extldflags "-static"' \
-      -o /out/series ./src
+	--mount=type=cache,target=/root/.cache/go-build \
+	CGO_ENABLED=1 go build -tags sqlite_omit_load_extension -trimpath \
+	-ldflags='-s -w -linkmode external -extldflags "-static"' \
+	-o /out/series ./src
 
 ############ Runtime ############
 FROM alpine:3.20
 RUN apk add --no-cache ca-certificates tzdata \
- && adduser -D -u 10001 series
+	&& adduser -D -u 10001 series
 
 WORKDIR /app
 COPY --from=backend  /out/series            /app/series

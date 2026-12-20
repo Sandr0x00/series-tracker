@@ -6,13 +6,19 @@ updates:
       interval: "weekly"
     # Bump the version range in package.json, not just package-lock.json.
     versioning-strategy: "increase"
+    assignees:
+      - "Sandr0x00"
 
   - package-ecosystem: "gomod"
     directory: "/"
     schedule:
       interval: "weekly"
+    assignees:
+      - "Sandr0x00"
 
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+    assignees:
+      - "Sandr0x00"

@@ -19,7 +19,7 @@ github.com/mattn/go-sqlite3 v1.14.55 h1:U2ipyCnQu8LPVzG8ukhA10DbSje3G/Dr9NOV4oGd
 github.com/mattn/go-sqlite3 v1.14.55/go.mod h1:6JTjA44L93a0QCyJef5YvlPoKXntQPjzWv5gtm9sB6w=
 github.com/unrolled/secure v1.18.0 h1:NfL/H0WI3KLnW9fp6OuTSQ7hHArfnRri/9hddUT9Acs=
 github.com/unrolled/secure v1.18.0/go.mod h1:BmF5hyM6tXczk3MpQkFf1hpKSRqCyhqcbiQtiAF7+40=
-golang.org/x/crypto v0.61.0 h1:+NM0C+V6ik1W6g+IfnOCluS/oMe9xRcsUPWL5QRmLqU=
-golang.org/x/crypto v0.61.0/go.mod h1:TGXmdml0XUWQoOrnHpTCpkjJrNiVRC+uPNmK7V7E5Zs=
+golang.org/x/crypto v0.62.0 h1:fnfBGeDTM7ALeYoo88VbAksoKfWscObCOiUvImAbwZo=
+golang.org/x/crypto v0.62.0/go.mod h1:qywgRrkk8CUzHAezvsBJWGQjrBXHTAgebh8POubonFg=
 golang.org/x/image v0.49.0 h1:Qtqdy1fMtVp/Lg1555q6Xv/m6KmImY62ehi5b+qsbxI=
 golang.org/x/image v0.49.0/go.mod h1:Z/n6QWDp5NMaE+pq/cGnoSYXTDNMrrvXbw32qa2azgM=

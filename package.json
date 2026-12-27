@@ -24,7 +24,7 @@
         "@eslint/js": "^10.0.1",
         "@tailwindcss/vite": "^4.3.5",
         "eslint": "^10.17.0",
-        "globals": "^17.15.0",
+        "globals": "^17.15.1",
         "heroicons": "^2.2.0",
         "lit": "^3.3.3",
         "tailwindcss": "^4.3.5",
